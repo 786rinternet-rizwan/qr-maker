@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free QR Code Generator - 786R Internet</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .card { background: white; width: 100%; max-width: 420px; padding: 24px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); text-align: center; }
+    h1 { margin: 0 0 6px; font-size: 22px; color: #0f5132; }
+    p { margin: 0 0 20px; font-size: 13.5px; color: #555; }
+    input[type="text"] { width: 100%; padding: 12px 14px; border: 1.5px solid #ccc; border-radius: 10px; font-size: 15px; margin-bottom: 14px; outline: none; }
+    input[type="text"]:focus { border-color: #198754; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+    .gen-btn { background: #198754; color: white; }
+    .gen-btn:active { background: #146c43; }
+    .dl-btn { background: #0d6efd; color: white; display: none; }
+    .qr-box { margin: 18px auto; padding: 16px; background: #fff; border: 2px dashed #d1e7dd; border-radius: 12px; display: none; justify-content: center; align-items: center; flex-direction: column; }
+    #qrImage { width: 240px; height: 240px; border: 8px solid white; display: block; }
+    .link-label { margin-top: 10px; font-size: 12px; color: #666; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>📱 Free QR Code Generator</h1>
+    <p>Apni dukan ya website ki link daalein aur asli QR code download karein</p>
+
+    <input type="text" id="urlInput" value="https://786rinternet-rizwan.github.io/kirana-demo/" placeholder="Yahan link paste karein (https://...)">
+    
+    <button class="btn gen-btn" onclick="generateQR()">QR Code Banayein</button>
+
+    <div class="qr-box" id="qrBox">
+      <img id="qrImage" src="" alt="QR Code">
+      <div class="link-label" id="linkText"></div>
+    </div>
+
+    <button class="btn dl-btn" id="downloadBtn" onclick="downloadQR()">⬇️ QR Code Download Karein (PNG)</button>
+  </div>
+
+  <script>
+    let currentQRUrl = "";
+
+    function generateQR() {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) {
+        alert("Kripya pehle koi link paste karein!");
+        return;
+      }
+
+      const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=15&data=${encodeURIComponent(url)}`;
+      currentQRUrl = apiUrl;
+
+      const qrImg = document.getElementById("qrImage");
+      qrImg.src = apiUrl;
+
+      document.getElementById("linkText").innerText = url;
+      document.getElementById("qrBox").style.display = "flex";
+      document.getElementById("downloadBtn").style.display = "block";
+    }
+
+    async function downloadQR() {
+      if (!currentQRUrl) return;
+      try {
+        const response = await fetch(currentQRUrl);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = "dukan-qr-code.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      } catch (e) {
+        window.open(currentQRUrl, "_blank");
+      }
+    }
+
+    window.onload = generateQR;
+  </script>
+
+</body>
+</html>
